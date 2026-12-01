@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الكتروني تفاعلي - الأمن السيبراني</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0f5132;
+            --primary-light: #198754;
+            --primary-bg: #f0f7f4;
+            --accent-gold: #c59b27;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-border: #22c55e;
+            --success-text: #15803d;
+            --error-bg: #fee2e2;
+            --error-border: #ef4444;
+            --error-text: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* Header Styling */
+        .header {
+            background: linear-gradient(135deg, #0a3622 0%, #146c43 100%);
+            color: #ffffff;
+            padding: 35px 20px 45px;
+            text-align: center;
+            border-bottom: 5px solid var(--accent-gold);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        .header p.subtitle {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Sticky Progress Bar */
+        .progress-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .progress-container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-light), var(--accent-gold));
+            border-radius: 10px;
+            transition: width 0.35s ease;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 850px;
+            margin: 30px auto 0;
+            padding: 0 20px;
+        }
+
+        .instruction-banner {
+            background-color: var(--primary-bg);
+            border-right: 4px solid var(--primary-light);
+            padding: 14px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.05rem;
+        }
+
+        /* Result Card */
+        .result-card {
+            display: none;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid var(--primary-light);
+            box-shadow: 0 10px 25px rgba(15, 81, 50, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: var(--primary-bg);
+            border: 6px solid var(--primary-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+
+        .result-score-circle span.score-num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1.1;
+        }
+
+        .result-score-circle span.score-pct {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .result-grade {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-desc {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .question-card.unanswered-highlight {
+            border: 2px solid var(--error-border);
+            background-color: #fffafb;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .question-num {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            min-width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: 2px;
+        }
+
+        .question-text {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            background-color: #ffffff;
+        }
+
+        .option-label:hover {
+            background-color: var(--primary-bg);
+            border-color: var(--primary-light);
+        }
+
+        .option-label input[type="radio"] {
+            accent-color: var(--primary-color);
+            width: 19px;
+            height: 19px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Evaluation States */
+        .option-label.correct-answer {
+            background-color: var(--success-bg) !important;
+            border-color: var(--success-border) !important;
+            color: var(--success-text) !important;
+        }
+
+        .option-label.wrong-answer {
+            background-color: var(--error-bg) !important;
+            border-color: var(--error-border) !important;
+            color: var(--error-text) !important;
+        }
+
+        .status-badge {
+            margin-right: auto;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .badge-correct {
+            background-color: var(--success-border);
+            color: #fff;
+        }
+
+        .badge-wrong {
+            background-color: var(--error-border);
+            color: #fff;
+        }
+
+        /* Buttons */
+        .actions-bar {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 36px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(25, 135, 84, 0.35);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(25, 135, 84, 0.45);
+        }
+
+        .alert-msg {
+            display: none;
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.55rem; }
+            .header p.subtitle { font-size: 1rem; }
+            .question-card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-badge">
+            <span>🛡️</span>
+            <span>التوعية بالأمن السيبراني</span>
+        </div>
+        <h1>اختبار الكتروني تفاعلي</h1>
+        <p class="subtitle">إمتحان قصير لورشة التوعية بالأمن السيبراني - قسم أمن المعلومات بوزارة الزراعة والثروة السمكية وموارد المياه</p>
+    </header>
+
+    <div class="progress-wrapper">
+        <div class="progress-container">
+            <div class="progress-info">
+                <span>نسبة الإنجاز</span>
+                <span id="progressText">0 من 20 سؤال</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <div id="resultCard" class="result-card">
+            <div class="result-score-circle">
+                <span class="score-num" id="scoreDisplay">0 / 20</span>
+                <span class="score-pct" id="percentDisplay">0%</span>
+            </div>
+            <div class="result-grade" id="gradeText"></div>
+            <p class="result-desc" id="gradeDesc"></p>
+        </div>
+
+        <div class="instruction-banner">
+            الرجاء التكرم باختيار الإجابة الصحيحة لجميع الأسئلة أدناه:
+        </div>
+
+        <div id="alertBox" class="alert-msg"></div>
+
+        <form id="quizForm">
+            <div id="questionsContainer"></div>
+
+            <div class="actions-bar" id="submitWrapper">
+                <button type="button" class="btn btn-submit" onclick="submitQuiz()">
+                    <span>✅</span>
+                    <span>اعتماد الإجابات وعرض النتيجة</span>
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const quizData = [
+            {
+                q: 'ما هو الاستخدام الرسمي للبريد الإلكتروني "بريد الأعمال" في مهام الأعمال؟',
+                options: [
+                    'شبيه بالمحادثة الشفهية ولا يعد اتصال أعمال',
+                    'اتصال رسمي ويمكن الاستشهاد به كدليل',
+                    'مذكرة رسمية لكن لا يمكن الاستشهاد به كدليل',
+                    'ذاكرة مؤقتة'
+                ],
+                correct: 1
+            },
+            {
+                q: 'ما الذي ستفعله إن استلمت بريداً إلكترونياً لا يتعلق بالأعمال يطلب منك إعادة الإرسال؟',
+                options: [
+                    'إرساله لزملائك طلباً للنصح',
+                    'حذف هذا البريد',
+                    'إرساله إلى مديرك للتكرم بالاطلاع',
+                    'اتباع تعليمات هذا البريد الإلكتروني'
+                ],
+                correct: 1
+            },
+            {
+                q: 'ما الذي يجب عليك فعله إن اكتشفت نقطة ضعف أمنية؟',
+                options: [
+                    'اختبارها لترى إن كان يمكنك الاختراق',
+                    'التكلم عليها',
+                    'إبلاغ زملائك ليحذروا',
+                    'التبليغ عنها للمختص الأمني'
+                ],
+                correct: 3
+            },
+            {
+                q: 'أي من التالي لا يعتبر حادثاً أمنياً؟',
+                options: [
+                    'بطء في الحاسوب وتوقف الأنظمة',
+                    'ظهور ملفات لم تقم بإنشائها',
+                    'توصيل الجهاز بالطابعة',
+                    'الشك في أن أحداً ما يستخدم صلاحياتك'
+                ],
+                correct: 2
+            },
+            {
+                q: 'ما هو انتحال الهوية؟',
+                options: [
+                    'اختطاف شخص',
+                    'فقدان جواز',
+                    'سرقة شخص ما معلوماتك الشخصية ومحاولة تقمص شخصيتك',
+                    'الدخول إلى موقع إلكتروني محظور باسم مستعار'
+                ],
+                correct: 2
+            },
+            {
+                q: 'أعتقد بأن المعلومات الشخصية:',
+                options: [
+                    'سهلة الاقتناء لذا فهي لا تضمن حماية أمنية مخصوصة',
+                    'يجب حمايتها فقط إن كانت هناك محاولات لسرقتها',
+                    'يجب حمايتها فقط إن كان الإفصاح عنها محرجاً',
+                    'يجب حمايتها عن قرب في كل وقت لتفادي سرقة الهوية'
+                ],
+                correct: 3
+            },
+            {
+                q: 'ما هي الحماية الأمنية الواجب توافرها عند استخدام الإنترنت؟',
+                options: [
+                    'جدار حماية ناري جيد الإعداد',
+                    'برنامج حماية ضد الفيروسات وحماية ضد برامج التجسس محدث',
+                    'التصفح بحذر والابتعاد عن المواقع المشبوهة',
+                    'كل ما سبق'
+                ],
+                correct: 3
+            },
+            {
+                q: 'كيف يمكن معرفة الموقع الإلكتروني الآمن؟',
+                options: [
+                    'يبدأ العنوان الشبكي بالبادئة https://',
+                    'ينص الموقع على أنه موقع إلكتروني محمي',
+                    'عدم وجود روابط على الموقع',
+                    'يفتح سريعاً'
+                ],
+                correct: 0
+            },
+            {
+                q: 'ما هي المخاطر الأساسية المتعلقة بالحاسوب المحمول؟',
+                options: [
+                    'سهل السرقة',
+                    'يمكن أن يصيبه العطب أثناء التنقل',
+                    'يمكن أن يطلع على محتوياته آخرون إن ترك في أماكن عامة',
+                    'كل ما سبق'
+                ],
+                correct: 3
+            },
+            {
+                q: 'ما هي مكونات كلمة المرور القوية؟',
+                options: [
+                    'خليط من الأحرف والأرقام',
+                    'خليط من الأحرف والرموز',
+                    'خليط من الأرقام والرموز',
+                    'خليط من الأحرف والأرقام والرموز'
+                ],
+                correct: 3
+            },
+            {
+                q: 'عند استخدام كلمات المرور:',
+                options: [
+                    'أتحاشى استخدام كلمات المرور قدر الإمكان',
+                    'أستخدم دائماً نفس كلمة المرور لأنه يسهل تذكرها',
+                    'أستخدم نفس كلمة المرور، لكن أغيرها قليلاً كل مرة',
+                    'أنتقي كلمات مرور آمنة وفريدة أغيرها باستمرار'
+                ],
+                correct: 3
+            },
+            {
+                q: 'ما هو التصيد الإلكتروني؟',
+                options: [
+                    'لعبة حاسوب',
+                    'نوع من فيروسات الحاسوب',
+                    'أسلوب من أساليب اختراق الحاسوب',
+                    'محاولة المخترقين تصيد معلومات حساسة عبر الإنترنت'
+                ],
+                correct: 3
+            },
+            {
+                q: 'كيف يمكنك اتقاء التصيد الإلكتروني؟',
+                options: [
+                    'تنصيب برنامج مضاد الفيروسات',
+                    'عدم استخدام بطاقتك الائتمانية عبر الإنترنت',
+                    'عدم الرد على بريد يطلب منك توفير معلومات شخصية',
+                    'مسح حاسوبك ضد الفيروسات مرة كل يوم'
+                ],
+                correct: 2
+            },
+            {
+                q: 'ما هي الهندسة الاجتماعية (أفراد)؟',
+                options: [
+                    'أسلوب تقني لسرقة البيانات',
+                    'توجه اجتماعي لتنظيم الإنترنت',
+                    'محتال يخادعك للكشف عن معلومات سرية',
+                    'نظرة جديدة في الإدارة'
+                ],
+                correct: 2
+            },
+            {
+                q: 'كيف يمكن الوقاية من الهندسة الاجتماعية؟',
+                options: [
+                    'بعدم الاستجابة لاستفسارات الغرباء',
+                    'بتفعيل برنامج جدار الحماية',
+                    'بعدم الاتصال بالإنترنت',
+                    'بتفادي الاتصال بالشبكات الاجتماعية'
+                ],
+                correct: 0
+            },
+            {
+                q: 'ما هي المخاطر الأمنية المتعلقة باستخدام الشبكات الاجتماعية؟',
+                options: [
+                    'قد يصاب حاسوبك ببرامج ضارة من المتطفلين',
+                    'قد تكشف بيانات عن جهة توظيفك',
+                    'قد تستخدم بياناتك الشخصية لسرقة الهوية',
+                    'كل ما سبق'
+                ],
+                correct: 3
+            },
+            {
+                q: 'أعتقد بأن:',
+                options: [
+                    'ما من بأس بنشر أي معلومات على الشبكات الاجتماعية',
+                    'كل شيء يمكن نشره ما دام ملتزماً بقوانين الشبكة الاجتماعية',
+                    'كل شيء يمكن نشره ما دام محصوراً في نطاق العائلة والأصدقاء',
+                    'من المهم أخذ الحذر بخصوص المعلومات المنشورة على الشبكة'
+                ],
+                correct: 3
+            },
+            {
+                q: 'كيف يمكن تفادي فيروسات الحاسب الآلي:',
+                options: [
+                    'بعدم تنزيل مواد من مواقع إلكترونية غير موثوقة',
+                    'بعدم فتح مرفقات أي بريد إلكتروني مشبوه',
+                    'باستخدام برنامج مضاد للفيروسات',
+                    'كل ما سبق ذكره'
+                ],
+                correct: 3
+            },
+            {
+                q: 'عند استخدام الشبكات اللاسلكية:',
+                options: [
+                    'أنا متيقن من أن المخاطر الأمنية مقبولة',
+                    'أتفادى استخدامها للمعلومات السرية، لكني أقبل المخاطر الأخرى',
+                    'أصر على استخدام حماية كلمات المرور',
+                    'أتخذ كل احتياط لازم للحيلولة دون انكشاف البيانات والخدمات'
+                ],
+                correct: 3
+            },
+            {
+                q: 'ما الذي ينبغي فعله لتقليل المخاطر الأمنية عند استخدام الشبكة اللاسلكية؟',
+                options: [
+                    'حصر الاستخدام لوقت النهار فقط',
+                    'عدم التصريح بها',
+                    'تغيير كلمة مرور معرف الخدمات',
+                    'التأكد من أن الإشارة لا يمكن اعتراضها'
+                ],
+                correct: 3
+            }
+        ];
+
+        let isSubmitted = false;
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            quizData.forEach((item, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${qIndex}`;
+
+                let optionsHtml = '';
+                item.options.forEach((optText, oIndex) => {
+                    optionsHtml += `
+                        <label class="option-label" id="label-${qIndex}-${oIndex}">
+                            <input type="radio" name="question_${qIndex}" value="${oIndex}" onchange="handleOptionChange(${qIndex})">
+                            <span>${optText}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-num">${qIndex + 1}</div>
+                        <div class="question-text">${item.q}</div>
+                    </div>
+                    <div class="options-list">
+                        ${optionsHtml}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function handleOptionChange(qIndex) {
+            if (isSubmitted) return;
+
+            const card = document.getElementById(`q-card-${qIndex}`);
+            card.classList.remove('unanswered-highlight');
+            document.getElementById('alertBox').style.display = 'none';
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let answeredCount = 0;
+            for (let i = 0; i < quizData.length; i++) {
+                const selected = document.querySelector(`input[name="question_${i}"]:checked`);
+                if (selected) answeredCount++;
+            }
+
+            const percentage = (answeredCount / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `${answeredCount} من ${quizData.length} سؤال`;
+        }
+
+        function submitQuiz() {
+            if (isSubmitted) return;
+
+            let firstUnanswered = null;
+            let unansweredCount = 0;
+
+            for (let i = 0; i < quizData.length; i++) {
+                const selected = document.querySelector(`input[name="question_${i}"]:checked`);
+                const card = document.getElementById(`q-card-${i}`);
+                if (!selected) {
+                    unansweredCount++;
+                    card.classList.add('unanswered-highlight');
+                    if (firstUnanswered === null) firstUnanswered = card;
+                } else {
+                    card.classList.remove('unanswered-highlight');
+                }
+            }
+
+            if (unansweredCount > 0) {
+                const alertBox = document.getElementById('alertBox');
+                alertBox.textContent = `⚠️ يرجى الإجابة على جميع الأسئلة قبل الاعتماد (متبقي ${unansweredCount} سؤال لم تتم الإجابة عليه).`;
+                alertBox.style.display = 'block';
+                firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            isSubmitted = true;
+            let score = 0;
+
+            for (let i = 0; i < quizData.length; i++) {
+                const selected = document.querySelector(`input[name="question_${i}"]:checked`);
+                const userAns = parseInt(selected.value);
+                const correctAns = quizData[i].correct;
+
+                const inputs = document.querySelectorAll(`input[name="question_${i}"]`);
+                inputs.forEach(inp => inp.disabled = true);
+
+                const correctLabel = document.getElementById(`label-${i}-${correctAns}`);
+                correctLabel.classList.add('correct-answer');
+                correctLabel.insertAdjacentHTML('beforeend', '<span class="status-badge badge-correct">إجابة صحيحة ✓</span>');
+
+                if (userAns === correctAns) {
+                    score++;
+                } else {
+                    const wrongLabel = document.getElementById(`label-${i}-${userAns}`);
+                    wrongLabel.classList.add('wrong-answer');
+                    wrongLabel.insertAdjacentHTML('beforeend', '<span class="status-badge badge-wrong">إجابتك ✕</span>');
+                }
+            }
+
+            const percent = Math.round((score / quizData.length) * 100);
+            document.getElementById('scoreDisplay').textContent = `${score} / ${quizData.length}`;
+            document.getElementById('percentDisplay').textContent = `${percent}%`;
+
+            const gradeText = document.getElementById('gradeText');
+            const gradeDesc = document.getElementById('gradeDesc');
+
+            if (percent >= 90) {
+                gradeText.textContent = 'ممتاز! وعي أمني متميز 🌟';
+                gradeText.style.color = '#15803d';
+                gradeDesc.textContent = 'أحسنت! لديك إلمام رائع بمبادئ وممارسات الأمن السيبراني وحماية المعلومات.';
+            } else if (percent >= 75) {
+                gradeText.textContent = 'جيد جداً! مستوى وعي مرتفع 👍';
+                gradeText.style.color = '#0f5132';
+                gradeDesc.textContent = 'نتيجة طيبة، يمكنك مراجعة الأسئلة المحددة باللون الأحمر لتعزيز معرفتك الأمنية.';
+            } else if (percent >= 50) {
+                gradeText.textContent = 'جيد، تحتاج إلى مزيد من المراجعة 📚';
+                gradeText.style.color = '#c59b27';
+                gradeDesc.textContent = 'يرجى الاطلاع على الإجابات الصحيحة الموضحة أدناه لتفادي المخاطر السيبرانية مستقبلاً.';
+            } else {
+                gradeText.textContent = 'يرجى مراجعة إرشادات الأمن السيبراني ⚠️';
+                gradeText.style.color = '#b91c1c';
+                gradeDesc.textContent = 'ننصح بمراجعة جميع الأسئلة والإجابات الصحيحة أدناه بعناية لتعزيز أمن المعلومات.';
+            }
+
+            document.getElementById('submitWrapper').style.display = 'none';
+            const resultCard = document.getElementById('resultCard');
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Initialize Quiz
+        renderQuestions();
+    </script>
+</body>
+</html>
